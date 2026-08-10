@@ -19,18 +19,20 @@ router.get('/', async (req, res) => {
 
 // POST /api/notes
 router.post('/', async (req, res) => {
-  const { title, content } = req.body;
-  if (!title || !content) {
-    return res.status(400).json({ error: 'Title and content are required' });
+  const { title, content, cardCount } = req.body;
+  if (!title) {
+    return res.status(400).json({ error: 'Title is required' });
   }
 
   try {
-    const flashcardsData = await generateFlashcards(content);
+    const safeContent = content || '';
+    const safeCardCount = cardCount || 5;
+    const flashcardsData = await generateFlashcards(title, safeContent, safeCardCount);
 
     const note = await prisma.note.create({
       data: {
         title,
-        content,
+        content: safeContent,
         flashcards: {
           create: flashcardsData
         }
